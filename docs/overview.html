@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sync — the team stays in one workspace</title>
+  <style>
+    :root {
+      --ink: #142033;
+      --muted: #5c6b82;
+      --line: rgba(20, 32, 51, 0.08);
+      --paper: #f4f7fb;
+      --white: #ffffff;
+      --teal: #0f9d9a;
+      --teal-deep: #0b6e74;
+      --coral: #ff6b4a;
+      --gold: #f0b429;
+      --blue: #3d6bff;
+      --navy: #10243f;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", "Helvetica Neue", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(900px 420px at 8% -10%, rgba(15, 157, 154, 0.28), transparent 60%),
+        radial-gradient(800px 480px at 100% 0%, rgba(255, 107, 74, 0.22), transparent 55%),
+        radial-gradient(700px 400px at 70% 110%, rgba(61, 107, 255, 0.18), transparent 50%),
+        var(--paper);
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 24px 48px; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 750; letter-spacing: -0.03em; font-size: 22px; }
+    .mark {
+      width: 42px; height: 42px; border-radius: 14px;
+      background: linear-gradient(145deg, var(--teal), var(--blue));
+      display: grid; place-items: center; color: white;
+      box-shadow: 0 10px 24px rgba(15, 157, 154, 0.35);
+    }
+    .pill {
+      border-radius: 999px; padding: 8px 14px; background: white;
+      color: var(--teal-deep); font-size: 13px; font-weight: 700;
+      border: 1px solid var(--line);
+    }
+    .hero { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 28px; margin-top: 34px; align-items: center; }
+    h1 { font-size: 58px; line-height: 0.98; letter-spacing: -0.045em; margin: 0; }
+    h1 span { color: var(--coral); }
+    .lede { margin: 18px 0 0; font-size: 18px; line-height: 1.5; color: var(--muted); max-width: 540px; }
+    .stats { display: flex; gap: 10px; margin-top: 22px; flex-wrap: wrap; }
+    .stat { background: white; border-radius: 16px; padding: 12px 14px; min-width: 120px; border: 1px solid var(--line); }
+    .stat b { display: block; font-size: 20px; }
+    .stat span { color: var(--muted); font-size: 12px; }
+    .board {
+      background: var(--navy); color: white; border-radius: 28px; padding: 18px;
+      box-shadow: 0 24px 60px rgba(16, 36, 63, 0.28);
+    }
+    .board-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .dots { display: flex; gap: 6px; }
+    .dots i { width: 9px; height: 9px; border-radius: 50%; display: block; }
+    .dots i:nth-child(1) { background: #ff6b4a; }
+    .dots i:nth-child(2) { background: #f0b429; }
+    .dots i:nth-child(3) { background: #3ddeb5; }
+    .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .col { background: rgba(255,255,255,0.06); border-radius: 16px; padding: 10px; min-height: 230px; }
+    .col h3 { margin: 4px 4px 10px; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #b7c6de; }
+    .card { background: white; color: var(--ink); border-radius: 12px; padding: 10px; margin-bottom: 8px; }
+    .card strong { display: block; font-size: 13px; }
+    .card em { font-style: normal; color: var(--muted); font-size: 11px; }
+    .tag { display: inline-block; margin-top: 6px; border-radius: 999px; padding: 2px 8px; font-size: 10px; font-weight: 700; }
+    .tag.mail { background: #e7f8f6; color: var(--teal-deep); }
+    .tag.call { background: #fff0ea; color: #c2410c; }
+    .tag.meet { background: #eef2ff; color: #3730a3; }
+    .features { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 22px; }
+    .feature { background: white; border-radius: 18px; padding: 16px; border: 1px solid var(--line); min-height: 148px; }
+    .feature .swatch { width: 36px; height: 36px; border-radius: 12px; margin-bottom: 10px; }
+    .feature h2 { margin: 0 0 6px; font-size: 16px; }
+    .feature p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
+    footer { margin-top: 22px; color: var(--muted); font-size: 13px; }
+    @media (max-width: 900px) {
+      .hero, .features { grid-template-columns: 1fr; }
+      h1 { font-size: 40px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M7 7.5a5 5 0 0 1 9.5-1.5M17 16.5a5 5 0 0 1-9.5 1.5" stroke="white" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M8 12h8" stroke="white" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        Sync
+      </div>
+      <div class="pill">Organisation workspace</div>
+    </header>
+
+    <section class="hero">
+      <div>
+        <h1>Stay in <span>sync</span> while the team works.</h1>
+        <p class="lede">One internal place for the project, the people you are reaching, the calls, the mail, and the meeting that should happen next. Everyone sees the same page.</p>
+        <div class="stats">
+          <div class="stat"><b>One board</b><span>shared by the team</span></div>
+          <div class="stat"><b>Paced mail</b><span>steady, not a blast</span></div>
+          <div class="stat"><b>Same people</b><span>from list to call</span></div>
+        </div>
+      </div>
+      <div class="board">
+        <div class="board-top">
+          <strong>North region · this week</strong>
+          <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+        </div>
+        <div class="cols">
+          <div class="col">
+            <h3>To reach</h3>
+            <div class="card"><strong>Harbour Labs</strong><em>Intro letter queued</em><div class="tag mail">Mail</div></div>
+            <div class="card"><strong>North Clinic</strong><em>Waiting on a reply</em><div class="tag mail">Mail</div></div>
+          </div>
+          <div class="col">
+            <h3>On the phone</h3>
+            <div class="card"><strong>Ada Mensah</strong><em>Call after 2:00</em><div class="tag call">Call</div></div>
+            <div class="card"><strong>Blue Workshop</strong><em>Shared number, two people</em><div class="tag call">Call</div></div>
+          </div>
+          <div class="col">
+            <h3>In the room</h3>
+            <div class="card"><strong>Thursday briefing</strong><em>Four people confirmed</em><div class="tag meet">Meet</div></div>
+            <div class="card"><strong>Follow-up</strong><em>Notes already on the card</em><div class="tag meet">Meet</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="features">
+      <article class="feature"><div class="swatch" style="background:#d9f5f3"></div><h2>Projects</h2><p>Each effort has an owner, a board, and a next step the whole team can see.</p></article>
+      <article class="feature"><div class="swatch" style="background:#ffe4dc"></div><h2>Pipeline</h2><p>People move from first contact to a decision without a private spreadsheet.</p></article>
+      <article class="feature"><div class="swatch" style="background:#e4e9ff"></div><h2>Mail queue</h2><p>Letters leave one mailbox at a calm pace, and a failed sign-in pauses only that mailbox.</p></article>
+      <article class="feature"><div class="swatch" style="background:#fff3d2"></div><h2>Calling</h2><p>Phone work stays with the same record, including numbers that belong to more than one person.</p></article>
+    </section>
+    <footer>Sync is the internal workspace. The team works in one place, and the next person can pick up where the last one stopped.</footer>
+  </div>
+</body>
+</html>

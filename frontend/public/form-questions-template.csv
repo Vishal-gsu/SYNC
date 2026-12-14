@@ -1,0 +1,27 @@
+# Form question template. Lines starting with # are ignored on import.
+# Give this file to whoever writes the questions. Keep the header row. Replace the example rows.
+#
+# Columns
+# label     The question people see. Required.
+# type      short_text | long_text | single | multi
+# required  yes or no
+# options   Only for single and multi. Separate choices with |
+#           Intent choice: Yes::interested|Not yet::needs_info|No::declined
+#           Plain choice: Mail|Tasks|Meetings
+# records   empty, intent, or group
+#           intent: the chosen :: value moves the person (interested, needs_info, or declined). Use this on an intent form.
+#           group: the chosen label is saved as that person's group.
+# notes     Ignored on import. Use it to explain a row. Do not put real questions here.
+#
+# Rules
+# short_text and long_text must leave options and records empty.
+# single is one choice. multi is several choices.
+# :: is allowed only on single choices, and only these three values: interested, needs_info, declined.
+# A comma inside a cell must stay inside quotes.
+# Delete every example row before you import your own questions, or those examples become real questions.
+label,type,required,options,records,notes
+What is your name?,short_text,yes,,,"One short line. options and records stay empty."
+What should we know before the next step?,long_text,no,,,"A longer answer. options and records stay empty."
+Do you want to continue?,single,yes,Yes::interested|Not yet::needs_info|No::declined,intent,"One choice. The word after :: must be interested, needs_info, or declined. records is intent. Attach this file as an intent form if that choice should move the person."
+Which topics apply?,multi,no,Mail|Tasks|Meetings|Surveys,,"Several choices. Separate them with |. No :: and records stays empty."
+Which group fits you?,single,yes,On my own work|With my team|Both,group,"One choice is saved as the person's group. Do not add :: to these labels. records is group."

@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sync | Telecaller Workspace & HR Dispatch Console</title>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            sync: {
+              orange: '#ff5a1f',
+              darkorange: '#e0470f',
+              lightorange: '#fff1ec',
+              navy: '#0f172a',
+              card: '#ffffff',
+              bg: '#f8fafc',
+              border: '#e2e8f0',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    .calling-wave {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .wave-bar {
+      width: 3px;
+      height: 16px;
+      background: #ff5a1f;
+      border-radius: 9999px;
+      animation: sound-wave 1s ease-in-out infinite;
+    }
+    .wave-bar:nth-child(2) { animation-delay: 0.15s; }
+    .wave-bar:nth-child(3) { animation-delay: 0.3s; }
+    .wave-bar:nth-child(4) { animation-delay: 0.45s; }
+    .wave-bar:nth-child(5) { animation-delay: 0.6s; }
+    @keyframes sound-wave {
+      0%, 100% { height: 6px; }
+      50% { height: 22px; }
+    }
+  </style>
+</head>
+<body class="h-screen flex flex-col overflow-hidden select-none">
+
+  <!-- TOP APP HEADER -->
+  <header class="bg-white border-b border-slate-200 px-6 py-3 flex items-center justify-between shrink-0 shadow-sm z-30">
+    <div class="flex items-center gap-4">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-lg bg-orange-50 border border-orange-200 flex items-center justify-center text-sync-orange font-black text-xl shadow-xs">
+          🇮🇳
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold tracking-tight text-slate-900 text-lg leading-none">Sync</span>
+            <span class="text-xs px-2 py-0.5 rounded-full font-bold bg-orange-100 text-sync-darkorange uppercase tracking-wider">Outreach Engine</span>
+          </div>
+          <p class="text-xs text-slate-500 font-medium">Telecalling & Institutional Onboarding Hub</p>
+        </div>
+      </div>
+
+      <div class="h-6 w-px bg-slate-200 mx-1"></div>
+
+      <!-- VIEW SELECTOR TOGGLE (Telecaller vs HR Supervisor) -->
+      <div class="flex items-center bg-slate-100 p-1 rounded-lg border border-slate-200">
+        <button id="tab-telecaller" onclick="switchView('telecaller')" class="flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-semibold transition-all shadow-xs bg-white text-slate-900">
+          <i data-lucide="headset" class="w-3.5 h-3.5 text-sync-orange"></i>
+          Telecaller Workspace
+        </button>
+        <button id="tab-hr" onclick="switchView('hr')" class="flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-semibold text-slate-500 hover:text-slate-900 transition-all">
+          <i data-lucide="users" class="w-3.5 h-3.5"></i>
+          HR Work Dispatch & Supervision
+        </button>
+      </div>
+    </div>
+
+    <!-- RIGHT CONTROLS: AGENT STATUS & DAILY TARGET KPI -->
+    <div class="flex items-center gap-5">
+      <!-- Telecaller Daily Target Counter -->
+      <div id="header-telecaller-stats" class="flex items-center gap-3 bg-slate-50 border border-slate-200 px-3.5 py-1.5 rounded-lg">
+        <div class="text-right">
+          <div class="text-[11px] uppercase font-bold text-slate-400 tracking-wider">Today's Target</div>
+          <div class="text-xs font-bold text-slate-800"><span id="metric-done-calls" class="text-sync-orange">42</span> / 60 Calls <span class="text-emerald-600 font-semibold">(70%)</span></div>
+        </div>
+        <div class="w-20 bg-slate-200 h-2 rounded-full overflow-hidden">
+          <div id="metric-progress-bar" class="bg-sync-orange h-full rounded-full transition-all duration-500" style="width: 70%;"></div>
+        </div>
+      </div>
+
+      <!-- Status dropdown -->
+      <div class="relative">
+        <div class="flex items-center gap-2 bg-emerald-50 border border-emerald-200 text-emerald-800 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span>Priya Sharma (Online)</span>
+          <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-emerald-600"></i>
+        </div>
+      </div>
+
+      <!-- Quick Action: Campaign Badge -->
+      <div class="hidden lg:flex items-center gap-1.5 text-xs bg-orange-50 text-orange-900 px-3 py-1.5 rounded-lg border border-orange-200 font-medium">
+        <i data-lucide="megaphone" class="w-3.5 h-3.5 text-sync-orange"></i>
+        <span>Campaign: <strong>Q4 Tier-1 R&D Facilities</strong></span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================= -->
+  <!-- VIEW 1: TELECALLER WORKSPACE (THE HIGH-VELOCITY COCKPIT) -->
+  <!-- ========================================================================= -->
+  <div id="view-telecaller" class="flex-1 flex overflow-hidden">
+    
+    <!-- LEFT PANEL: CALL QUEUE & ASSIGNED WORK (Width: 320px) -->
+    <aside class="w-80 bg-white border-r border-slate-200 flex flex-col shrink-0">
+      <!-- Queue Header & Filters -->
+      <div class="p-3.5 border-b border-slate-200 bg-slate-50/50">
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold text-slate-900 uppercase tracking-wider">My Calling Queue</span>
+            <span id="queue-total-count" class="bg-slate-200 text-slate-700 text-[10px] font-extrabold px-1.5 py-0.5 rounded-full">18</span>
+          </div>
+          <button onclick="refreshQueue()" class="text-slate-400 hover:text-slate-600 p-1 rounded hover:bg-slate-200 transition" title="Refresh queue">
+            <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+
+        <!-- Filter pills -->
+        <div class="grid grid-cols-4 gap-1 text-[11px] font-medium text-center">
+          <button onclick="filterQueue('all')" class="q-filter-btn active bg-slate-900 text-white py-1 rounded transition">All (18)</button>
+          <button onclick="filterQueue('callback')" class="q-filter-btn bg-slate-100 hover:bg-slate-200 text-slate-700 py-1 rounded transition">Callbacks (3)</button>
+          <button onclick="filterQueue('fresh')" class="q-filter-btn bg-slate-100 hover:bg-slate-200 text-slate-700 py-1 rounded transition">Fresh (12)</button>
+          <button onclick="filterQueue('done')" class="q-filter-btn bg-slate-100 hover:bg-slate-200 text-slate-700 py-1 rounded transition">Done (3)</button>
+        </div>
+
+        <!-- Search Input -->
+        <div class="mt-2 relative">
+          <i data-lucide="search" class="w-3.5 h-3.5 absolute left-2.5 top-2.5 text-slate-400"></i>
+          <input type="text" id="queue-search" oninput="searchQueue(this.value)" placeholder="Search researcher or college..." class="w-full pl-8 pr-3 py-1.5 text-xs bg-white border border-slate-200 rounded-md focus:outline-none focus:border-sync-orange focus:ring-1 focus:ring-sync-orange">
+        </div>
+      </div>
+
+      <!-- Lead Queue List -->
+      <div id="lead-list-container" class="flex-1 overflow-y-auto custom-scrollbar divide-y divide-slate-100">
+        <!-- Rendered dynamically by JS -->
+      </div>
+
+      <!-- Queue Footer Quick Stats -->
+      <div class="p-3 bg-slate-50 border-t border-slate-200 text-xs flex items-center justify-between text-slate-500 font-medium">
+        <span class="flex items-center gap-1.5"><i data-lucide="clock" class="w-3.5 h-3.5 text-amber-500"></i> Talk Time: <strong class="text-slate-800">1h 48m</strong></span>
+        <span class="flex items-center gap-1.5"><i data-lucide="check-circle" class="w-3.5 h-3.5 text-emerald-500"></i> Meetings: <strong class="text-slate-800">6 Booked</strong></span>
+      </div>
+    </aside>
+
+    <!-- CENTER PANEL: ACTIVE CALLING DOSSIER & CALL CONTROLS (Flex-1) -->
+    <main class="flex-1 flex flex-col bg-slate-50 overflow-y-auto custom-scrollbar p-6">
+      
+      <!-- TOP: ACTIVE LEAD PROFILE CARD -->
+      <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-xs relative overflow-hidden mb-5">
+        <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-orange-500 via-amber-500 to-sync-orange"></div>
+        
+        <div class="flex flex-col md:flex-row md:items-start justify-between gap-4">
+          <div class="flex items-start gap-4">
+            <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-orange-100 to-amber-100 border border-orange-200 flex items-center justify-center text-sync-darkorange font-bold text-2xl shrink-0 shadow-xs">
+              <span id="active-avatar-initials">RN</span>
+            </div>
+            <div>
+              <div class="flex items-center gap-3">
+                <h1 id="active-lead-name" class="text-xl font-extrabold text-slate-900 tracking-tight">Prof. Ramesh Narayanan</h1>
+                <span id="active-lead-priority" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-red-100 text-red-700 uppercase tracking-wide">High Priority</span>
+                <span id="active-lead-status" class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800">Callback Due Today</span>
+              </div>
+              <p id="active-lead-title" class="text-xs text-slate-600 font-medium mt-1">Dean of Industry Consultancy & Sponsored Research (IC&SR)</p>
+              
+              <div class="flex flex-wrap items-center gap-4 mt-3 text-xs text-slate-600">
+                <span class="flex items-center gap-1.5 font-semibold text-slate-800">
+                  <i data-lucide="building-2" class="w-4 h-4 text-sync-orange"></i>
+                  <span id="active-lead-institution">IIT Madras, Chennai</span>
+                </span>
+                <span class="flex items-center gap-1.5">
+                  <i data-lucide="mail" class="w-3.5 h-3.5 text-slate-400"></i>
+                  <span id="active-lead-email">dean.icsr@iitm.ac.in</span>
+                </span>
+                <span class="flex items-center gap-1.5">
+                  <i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400"></i>
+                  <span id="active-lead-location">Tamil Nadu (Zone South)</span>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- CALL TRIGGER BUTTON / DIALER CONSOLE -->
+          <div class="shrink-0 flex flex-col items-end gap-2">
+            <div id="call-box" class="flex items-center gap-3 bg-slate-50 border border-slate-200 p-2 rounded-xl shadow-xs">
+              <div class="px-2">
+                <div class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Primary Phone</div>
+                <div id="active-lead-phone" class="font-mono text-sm font-bold text-slate-900">+91 98401 23456</div>
+              </div>
+              
+              <!-- Start Call Action Button -->
+              <button id="btn-call-action" onclick="toggleCallSimulation()" class="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold text-xs px-4 py-2.5 rounded-lg shadow-sm transition">
+                <i data-lucide="phone-call" class="w-4 h-4"></i>
+                <span id="btn-call-label">Start Call</span>
+              </button>
+            </div>
+
+            <!-- Call State Banner (Hidden by default, shown when call active) -->
+            <div id="call-active-banner" class="hidden flex items-center gap-3 bg-slate-900 text-white px-4 py-2 rounded-lg text-xs font-semibold shadow-md">
+              <div class="calling-wave">
+                <div class="wave-bar"></div>
+                <div class="wave-bar"></div>
+                <div class="wave-bar"></div>
+                <div class="wave-bar"></div>
+              </div>
+              <span id="call-status-label" class="text-emerald-400">Connected:</span>
+              <span id="call-timer" class="font-mono font-bold text-white text-sm">00:00</span>
+              <button onclick="toggleMute()" id="btn-mute" class="text-slate-300 hover:text-white p-1 rounded hover:bg-slate-800 ml-1">
+                <i data-lucide="mic" class="w-3.5 h-3.5"></i>
+              </button>
+              <button onclick="endCallSimulation()" class="bg-red-600 hover:bg-red-700 text-white px-2.5 py-1 rounded text-xs font-bold transition">
+                End Call
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Research Context & Equipment Target -->
+        <div class="mt-4 pt-3.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div class="flex items-center gap-2 text-slate-600">
+            <span class="font-bold text-slate-700">Target Facility:</span>
+            <span id="active-lead-equipment" class="bg-blue-50 text-blue-700 font-semibold px-2.5 py-0.5 rounded-full border border-blue-200">
+              High-Resolution Transmission Electron Microscope (HR-TEM)
+            </span>
+            <span class="text-slate-400">|</span>
+            <span>Assigned by HR: <strong>Rahul Deshmukh</strong> (2 days ago)</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-slate-500">Attempt: <strong>2 of 3</strong></span>
+            <span class="text-slate-300">•</span>
+            <span class="text-slate-500">Last note: <em>"Requested callback on Monday morning after 11 AM"</em></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- MIDDLE: 1-CLICK CALL DISPOSITION MATRIX -->
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-xs mb-5">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <i data-lucide="check-square" class="w-4 h-4 text-sync-orange"></i>
+            <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wide">1-Click Call Outcome (Disposition)</h2>
+          </div>
+          <span class="text-xs text-slate-400">Select disposition to automatically categorize and advance</span>
+        </div>
+
+        <!-- Grid of 6 Quick Disposition Buttons -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 mb-4">
+          <!-- 1. Connected - Interested -->
+          <button onclick="selectDisposition('interested')" id="disp-interested" class="disp-btn flex flex-col items-center justify-center p-3 rounded-lg border border-emerald-200 bg-emerald-50/50 hover:bg-emerald-100/70 text-emerald-800 transition text-center group">
+            <i data-lucide="thumbs-up" class="w-5 h-5 text-emerald-600 mb-1 group-hover:scale-110 transition"></i>
+            <span class="text-xs font-bold">Interested</span>
+            <span class="text-[10px] text-emerald-600 mt-0.5">Wants to onboard</span>
+          </button>
+
+          <!-- 2. Schedule Callback -->
+          <button onclick="selectDisposition('callback')" id="disp-callback" class="disp-btn flex flex-col items-center justify-center p-3 rounded-lg border border-amber-200 bg-amber-50/50 hover:bg-amber-100/70 text-amber-800 transition text-center group">
+            <i data-lucide="calendar-clock" class="w-5 h-5 text-amber-600 mb-1 group-hover:scale-110 transition"></i>
+            <span class="text-xs font-bold">Callback</span>
+            <span class="text-[10px] text-amber-600 mt-0.5">Call back later</span>
+          </button>
+
+          <!-- 3. Meeting Booked -->
+          <button onclick="selectDisposition('meeting')" id="disp-meeting" class="disp-btn flex flex-col items-center justify-center p-3 rounded-lg border border-blue-200 bg-blue-50/50 hover:bg-blue-100/70 text-blue-800 transition text-center group">
+            <i data-lucide="video" class="w-5 h-5 text-blue-600 mb-1 group-hover:scale-110 transition"></i>
+            <span class="text-xs font-bold">Book Meeting</span>
+            <span class="text-[10px] text-blue-600 mt-0.5">Teams / Demo slot</span>
+          </button>
+
+          <!-- 4. Ringing / No Answer -->
+          <button onclick="selectDisposition('no_answer')" id="disp-no_answer" class="disp-btn flex flex-col items-center justify-center p-3 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition text-center group">
+            <i data-lucide="phone-missed" class="w-5 h-5 text-slate-500 mb-1 group-hover:scale-110 transition"></i>
+            <span class="text-xs font-bold">No Answer</span>
+            <span class="text-[10px] text-slate-500 mt-0.5">Ringing / Voicemail</span>
+          </button>
+
+          <!-- 5. Busy / Not Reachable -->
+          <button onclick="selectDisposition('busy')" id="disp-busy" class="disp-btn flex flex-col items-center justify-center p-3 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition text-center group">
+            <i data-lucide="phone-off" class="w-5 h-5 text-slate-500 mb-1 group-hover:scale-110 transition"></i>
+            <span class="text-xs font-bold">Busy / Switched Off</span>
+            <span class="text-[10px] text-slate-500 mt-0.5">Auto-retry in 2h</span>
+          </button>
+
+          <!-- 6. Not Interested / DNC -->
+          <button onclick="selectDisposition('dnc')" id="disp-dnc" class="disp-btn flex flex-col items-center justify-center p-3 rounded-lg border border-rose-200 bg-rose-50/40 hover:bg-rose-100/70 text-rose-800 transition text-center group">
+            <i data-lucide="slash" class="w-5 h-5 text-rose-600 mb-1 group-hover:scale-110 transition"></i>
+            <span class="text-xs font-bold">Not Interested</span>
+            <span class="text-[10px] text-rose-600 mt-0.5">Close lead / DNC</span>
+          </button>
+        </div>
+
+        <!-- CONDITIONAL SUB-PANEL: CALLBACK / MEETING PICKER -->
+        <div id="subpanel-callback" class="hidden mb-4 p-4 rounded-lg bg-amber-50/70 border border-amber-200">
+          <div class="text-xs font-bold text-amber-900 mb-2 flex items-center gap-1.5">
+            <i data-lucide="clock" class="w-4 h-4 text-amber-600"></i> Set Scheduled Callback Time:
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="setCallbackPreset('2h')" class="px-2.5 py-1 bg-white border border-amber-300 text-amber-900 rounded text-xs font-semibold hover:bg-amber-100 transition">In 2 Hours</button>
+            <button onclick="setCallbackPreset('tomorrow_10am')" class="px-2.5 py-1 bg-white border border-amber-300 text-amber-900 rounded text-xs font-semibold hover:bg-amber-100 transition">Tomorrow 10:00 AM</button>
+            <button onclick="setCallbackPreset('tomorrow_3pm')" class="px-2.5 py-1 bg-white border border-amber-300 text-amber-900 rounded text-xs font-semibold hover:bg-amber-100 transition">Tomorrow 3:00 PM</button>
+            <input type="datetime-local" id="custom-callback-time" class="text-xs px-2.5 py-1 rounded bg-white border border-amber-300 text-slate-800">
+          </div>
+        </div>
+
+        <div id="subpanel-meeting" class="hidden mb-4 p-4 rounded-lg bg-blue-50/70 border border-blue-200">
+          <div class="text-xs font-bold text-blue-900 mb-2 flex items-center gap-1.5">
+            <i data-lucide="calendar" class="w-4 h-4 text-blue-600"></i> Reserve Virtual Demonstration Slot (MS Teams):
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            <div>
+              <label class="block text-slate-500 font-medium mb-1">Meeting Date & Time</label>
+              <input type="datetime-local" id="meeting-time" class="w-full text-xs px-2.5 py-1.5 rounded bg-white border border-blue-300">
+            </div>
+            <div>
+              <label class="block text-slate-500 font-medium mb-1">Host / Technical Expert</label>
+              <select class="w-full text-xs px-2.5 py-1.5 rounded bg-white border border-blue-300 bg-white">
+                <option>Dr. Vinay (Sync Technical Lead)</option>
+                <option>Aakash (Portal Specialist)</option>
+              </select>
+            </div>
+            <div class="flex items-end">
+              <button onclick="generateTeamsInvite()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-1.5 rounded text-xs transition">
+                Send Teams Invite to Lead
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- QUICK TAGS SELECTOR -->
+        <div class="mb-3">
+          <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Quick Tags (Click to toggle)</label>
+          <div class="flex flex-wrap gap-1.5 text-xs">
+            <button onclick="toggleTag(this)" class="tag-pill px-2.5 py-1 rounded-full border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 transition font-medium">Brochure Requested</button>
+            <button onclick="toggleTag(this)" class="tag-pill px-2.5 py-1 rounded-full border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 transition font-medium">Needs Director Approval</button>
+            <button onclick="toggleTag(this)" class="tag-pill px-2.5 py-1 rounded-full border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 transition font-medium">Already using Portal</button>
+            <button onclick="toggleTag(this)" class="tag-pill px-2.5 py-1 rounded-full border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 transition font-medium">Equipment Under Maintenance</button>
+            <button onclick="toggleTag(this)" class="tag-pill px-2.5 py-1 rounded-full border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 transition font-medium">High Budget Facility</button>
+          </div>
+        </div>
+
+        <!-- NOTES INPUT -->
+        <div>
+          <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Call Log Notes & Discussion Points</label>
+          <textarea id="call-notes-input" rows="2" placeholder="e.g. Professor is receptive to listing the HR-TEM facility on the national portal. Requested an official letter from Office of PSA..." class="w-full p-2.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:bg-white focus:border-sync-orange focus:ring-1 focus:ring-sync-orange"></textarea>
+        </div>
+
+        <!-- SAVE & DIAL NEXT STICKY ACTION -->
+        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+          <div class="text-xs text-slate-400">
+            Press <kbd class="px-1.5 py-0.5 text-[10px] font-mono bg-slate-100 border border-slate-200 rounded font-semibold text-slate-600">Ctrl + Enter</kbd> to save & advance
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="skipLead()" class="px-3.5 py-2 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">
+              Skip for Now
+            </button>
+            <button onclick="saveAndNextLead()" class="flex items-center gap-2 px-5 py-2 rounded-lg bg-sync-orange hover:bg-sync-darkorange text-white text-xs font-bold shadow-sm transition">
+              <span>Save & Dial Next Lead</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOTTOM: RECENT INTERACTION TIMELINE -->
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-xs">
+        <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wide mb-3 flex items-center gap-2">
+          <i data-lucide="history" class="w-4 h-4 text-slate-400"></i> Past Interaction History for this Institution
+        </h3>
+        <div class="space-y-3 text-xs">
+          <div class="flex items-start gap-3 p-2.5 rounded-lg bg-slate-50 border border-slate-100">
+            <div class="w-7 h-7 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-xs shrink-0">
+              📞
+            </div>
+            <div class="flex-1">
+              <div class="flex items-center justify-between font-semibold text-slate-800">
+                <span>Priya Sharma (You) • Outbound Call (2m 14s)</span>
+                <span class="text-slate-400 font-normal text-[11px]">18 Sep 2026, 11:30 AM</span>
+              </div>
+              <p class="text-slate-600 mt-1">Prof. was in an academic council meeting. Asked to call back on Monday morning after 11:00 AM.</p>
+              <div class="flex gap-1.5 mt-1.5">
+                <span class="text-[10px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-medium">Disposition: Callback Requested</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-3 p-2.5 rounded-lg bg-slate-50 border border-slate-100">
+            <div class="w-7 h-7 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-xs shrink-0">
+              👥
+            </div>
+            <div class="flex-1">
+              <div class="flex items-center justify-between font-semibold text-slate-800">
+                <span>Rahul Deshmukh (HR / Supervisor) • Lead Assigned</span>
+                <span class="text-slate-400 font-normal text-[11px]">17 Sep 2026, 09:15 AM</span>
+              </div>
+              <p class="text-slate-600 mt-1">Dispatched batch of 50 IIT Madras facility heads under Q4 Outreach Campaign.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- RIGHT PANEL: DYNAMIC SCRIPT & OBJECTION HANDLING (Width: 340px) -->
+    <aside class="w-88 bg-white border-l border-slate-200 flex flex-col shrink-0">
+      <div class="p-3.5 border-b border-slate-200 bg-slate-50/50 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="file-text" class="w-4 h-4 text-sync-orange"></i>
+          <span class="text-xs font-bold text-slate-900 uppercase tracking-wider">Campaign Pitch Script</span>
+        </div>
+        <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-orange-100 text-sync-darkorange">Live Guidance</span>
+      </div>
+
+      <!-- Script Content Area -->
+      <div class="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-4 text-xs">
+        
+        <!-- Personalized Opener -->
+        <div class="p-3 rounded-lg bg-orange-50/60 border border-orange-200 text-slate-800">
+          <div class="text-[10px] uppercase font-bold text-sync-darkorange tracking-wider mb-1">Step 1: Introduction & Hook</div>
+          <p class="leading-relaxed">
+            "Good morning <strong id="script-lead-name">Prof. Ramesh</strong>, this is <strong>Priya</strong> calling from the <strong>Sync National Portal</strong>, an initiative by the <strong>Office of the Principal Scientific Adviser to the Government of India</strong>."
+          </p>
+        </div>
+
+        <!-- Purpose / Pitch -->
+        <div class="p-3 rounded-lg bg-slate-50 border border-slate-200 text-slate-800">
+          <div class="text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-1">Step 2: Value Proposition</div>
+          <p class="leading-relaxed">
+            "I am reaching out regarding the advanced <strong id="script-equipment-name">HR-TEM facility</strong> at <strong id="script-institution-name">IIT Madras</strong>. Through Sync, public researchers and startups can book idle slots on your instrument, generating operational revenue for your department while fulfilling national mandate."
+          </p>
+        </div>
+
+        <!-- Call to action -->
+        <div class="p-3 rounded-lg bg-slate-50 border border-slate-200 text-slate-800">
+          <div class="text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-1">Step 3: Call to Action (Meeting)</div>
+          <p class="leading-relaxed">
+            "Would you be open to a brief 15-minute virtual walkthrough this Thursday with our technical team to show how your lab technician can manage bookings seamlessly?"
+          </p>
+        </div>
+
+        <!-- OBJECTION HANDLING ACCORDION -->
+        <div class="pt-2">
+          <div class="text-xs font-bold text-slate-900 uppercase tracking-wide mb-2 flex items-center gap-1.5">
+            <i data-lucide="help-circle" class="w-4 h-4 text-amber-500"></i>
+            Common Objections & FAQs
+          </div>
+
+          <div class="space-y-2">
+            <!-- FAQ 1 -->
+            <details class="group bg-slate-50 border border-slate-200 rounded-lg p-2.5 transition">
+              <summary class="font-semibold text-slate-800 cursor-pointer list-none flex items-center justify-between">
+                <span>"Is there any fee to list our facility?"</span>
+                <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 group-open:rotate-180 transition"></i>
+              </summary>
+              <p class="text-slate-600 mt-2 pt-2 border-t border-slate-200 text-[11px] leading-relaxed">
+                No, listing on Sync is 100% free and fully sponsored by the Office of the PSA, Govt. of India. All user booking fees collected go directly into your institution's bank account.
+              </p>
+            </details>
+
+            <!-- FAQ 2 -->
+            <details class="group bg-slate-50 border border-slate-200 rounded-lg p-2.5 transition">
+              <summary class="font-semibold text-slate-800 cursor-pointer list-none flex items-center justify-between">
+                <span>"Our equipment is for internal students only."</span>
+                <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 group-open:rotate-180 transition"></i>
+              </summary>
+              <p class="text-slate-600 mt-2 pt-2 border-t border-slate-200 text-[11px] leading-relaxed">
+                You retain complete authority! You can reserve 80% of the calendar for internal scholars, and open only 20% (e.g. Fridays or night shifts) for external researchers to recover maintenance costs.
+              </p>
+            </details>
+
+            <!-- FAQ 3 -->
+            <details class="group bg-slate-50 border border-slate-200 rounded-lg p-2.5 transition">
+              <summary class="font-semibold text-slate-800 cursor-pointer list-none flex items-center justify-between">
+                <span>"Who handles machine maintenance if it breaks?"</span>
+                <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 group-open:rotate-180 transition"></i>
+              </summary>
+              <p class="text-slate-600 mt-2 pt-2 border-t border-slate-200 text-[11px] leading-relaxed">
+                External users do not touch the machine directly; tests are executed by your trained lab technician or operator, protecting delicate hardware.
+              </p>
+            </details>
+          </div>
+        </div>
+
+      </div>
+    </aside>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- VIEW 2: HR & SUPERVISOR DISPATCH BOARD (WORK DELEGATION & LIVE ROSTER) -->
+  <!-- ========================================================================= -->
+  <div id="view-hr" class="hidden flex-1 flex flex-col bg-slate-100 overflow-y-auto custom-scrollbar p-6">
+    
+    <!-- HR TOP BANNER: CAMPAIGN OVERVIEW & ACTIONS -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-5 rounded-xl border border-slate-200 shadow-xs mb-6">
+      <div>
+        <div class="flex items-center gap-3">
+          <h1 class="text-xl font-extrabold text-slate-900 tracking-tight">HR Outreach & Telecaller Dispatch Center</h1>
+          <span class="text-xs px-2.5 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-800">4 Active Callers</span>
+        </div>
+        <p class="text-xs text-slate-500 mt-1">Upload institutional lead batches, assign queues to telecallers, and track live conversion rates.</p>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button onclick="triggerUploadModal()" class="flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-xs transition">
+          <i data-lucide="upload" class="w-4 h-4"></i>
+          <span>Import Lead Batch (CSV)</span>
+        </button>
+        <button onclick="autoDispatchLeads()" class="flex items-center gap-2 px-4 py-2 rounded-lg bg-sync-orange hover:bg-sync-darkorange text-white text-xs font-bold shadow-xs transition">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <span>Auto-Dispatch 250 Leads</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 4 KPI SUMMARY CARDS -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
+        <div class="flex items-center justify-between text-slate-400 mb-1">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Total Leads Assigned</span>
+          <i data-lucide="database" class="w-4 h-4 text-blue-500"></i>
+        </div>
+        <div class="text-2xl font-black text-slate-900">1,240</div>
+        <div class="text-[11px] text-slate-500 mt-1 flex items-center gap-1">
+          <span class="text-emerald-600 font-bold">+250 today</span> from NIRF Top 100
+        </div>
+      </div>
+
+      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
+        <div class="flex items-center justify-between text-slate-400 mb-1">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Calls Attempted</span>
+          <i data-lucide="phone-outgoing" class="w-4 h-4 text-sync-orange"></i>
+        </div>
+        <div class="text-2xl font-black text-slate-900">842 <span class="text-xs font-semibold text-slate-400">/ 1,240</span></div>
+        <div class="w-full bg-slate-100 h-1.5 rounded-full mt-2 overflow-hidden">
+          <div class="bg-sync-orange h-full rounded-full" style="width: 68%;"></div>
+        </div>
+      </div>
+
+      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
+        <div class="flex items-center justify-between text-slate-400 mb-1">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Connection Rate</span>
+          <i data-lucide="user-check" class="w-4 h-4 text-emerald-500"></i>
+        </div>
+        <div class="text-2xl font-black text-slate-900">71.4%</div>
+        <div class="text-[11px] text-emerald-600 font-semibold mt-1">601 professors reached live</div>
+      </div>
+
+      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
+        <div class="flex items-center justify-between text-slate-400 mb-1">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Demo Meetings Booked</span>
+          <i data-lucide="video" class="w-4 h-4 text-purple-500"></i>
+        </div>
+        <div class="text-2xl font-black text-purple-600">94 Booked</div>
+        <div class="text-[11px] text-purple-600 font-semibold mt-1">15.6% conversion to meeting</div>
+      </div>
+    </div>
+
+    <!-- MAIN HR CONTENT SPLIT: LIVE FLOOR ROSTER & RECENT LOGS -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      
+      <!-- LEFT: LIVE TELECALLER FLOOR STATUS (2 Cols) -->
+      <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 shadow-xs p-5">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wide">Live Telecaller Floor Status</h2>
+            <p class="text-xs text-slate-500">Monitor active calls, queue completion, and current agent activity in real time.</p>
+          </div>
+          <span class="text-xs text-slate-400 flex items-center gap-1.5 font-medium">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Auto-refreshes live
+          </span>
+        </div>
+
+        <div class="space-y-3">
+          <!-- Caller 1: Priya Sharma -->
+          <div class="p-4 rounded-lg border border-slate-200 bg-slate-50/60 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-800 font-bold flex items-center justify-center text-sm">
+                PS
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-bold text-slate-900 text-sm">Priya Sharma</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 flex items-center gap-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> On Call (03:42)
+                  </span>
+                </div>
+                <div class="text-xs text-slate-500 mt-0.5">Calling: <strong>Prof. Ramesh Narayanan (IIT Madras)</strong></div>
+              </div>
+            </div>
+            <div class="text-right">
+              <div class="text-xs font-bold text-slate-800">42 / 60 Calls (70%)</div>
+              <div class="text-[11px] text-slate-500">6 Meetings • 1h 48m Talk</div>
+            </div>
+          </div>
+
+          <!-- Caller 2: Rahul Verma -->
+          <div class="p-4 rounded-lg border border-slate-200 bg-slate-50/60 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-800 font-bold flex items-center justify-center text-sm">
+                RV
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-bold text-slate-900 text-sm">Rahul Verma</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
+                    Logging Disposition
+                  </span>
+                </div>
+                <div class="text-xs text-slate-500 mt-0.5">Last Call: <strong>Dr. B. K. Jena (IIT Roorkee) - Interested</strong></div>
+              </div>
+            </div>
+            <div class="text-right">
+              <div class="text-xs font-bold text-slate-800">51 / 60 Calls (85%)</div>
+              <div class="text-[11px] text-slate-500">9 Meetings • 2h 14m Talk</div>
+            </div>
+          </div>
+
+          <!-- Caller 3: Ananya Roy -->
+          <div class="p-4 rounded-lg border border-slate-200 bg-slate-50/60 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full bg-purple-100 text-purple-800 font-bold flex items-center justify-center text-sm">
+                AR
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-bold text-slate-900 text-sm">Ananya Roy</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">
+                    Ready / Idle (00:45s)
+                  </span>
+                </div>
+                <div class="text-xs text-slate-500 mt-0.5">Next in Queue: <strong>Dr. Alok Verma (NIT Rourkela)</strong></div>
+              </div>
+            </div>
+            <div class="text-right">
+              <div class="text-xs font-bold text-slate-800">38 / 60 Calls (63%)</div>
+              <div class="text-[11px] text-slate-500">5 Meetings • 1h 32m Talk</div>
+            </div>
+          </div>
+
+          <!-- Caller 4: Vikram Sethi -->
+          <div class="p-4 rounded-lg border border-slate-200 bg-slate-50/60 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full bg-rose-100 text-rose-800 font-bold flex items-center justify-center text-sm">
+                VS
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-bold text-slate-900 text-sm">Vikram Sethi</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800">
+                    Tea Break (08m)
+                  </span>
+                </div>
+                <div class="text-xs text-slate-500 mt-0.5">Resumes calling at 02:30 PM</div>
+              </div>
+            </div>
+            <div class="text-right">
+              <div class="text-xs font-bold text-slate-800">34 / 60 Calls (56%)</div>
+              <div class="text-[11px] text-slate-500">4 Meetings • 1h 20m Talk</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: HR DISPATCH & LEAD ALLOCATION CARD (1 Col) -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-xs p-5 flex flex-col justify-between">
+        <div>
+          <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wide mb-1">Dispatch Leads to Callers</h2>
+          <p class="text-xs text-slate-500 mb-4">Distribute unassigned contact batches to specific telecallers or use automatic round-robin.</p>
+
+          <div class="space-y-3 text-xs">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Target Campaign</label>
+              <select class="w-full p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium">
+                <option>Q4 Tier-1 R&D Facilities Onboarding (Active)</option>
+                <option>National Nano-Fabrication Outreach</option>
+                <option>State University Equipment Survey</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Distribution Method</label>
+              <div class="grid grid-cols-2 gap-2">
+                <label class="flex items-center gap-2 p-2 border border-slate-200 rounded-lg cursor-pointer bg-orange-50/50 border-orange-300">
+                  <input type="radio" name="dispatch_type" checked class="text-sync-orange">
+                  <span class="font-semibold text-slate-800">Round Robin</span>
+                </label>
+                <label class="flex items-center gap-2 p-2 border border-slate-200 rounded-lg cursor-pointer bg-slate-50">
+                  <input type="radio" name="dispatch_type" class="text-sync-orange">
+                  <span class="font-semibold text-slate-800">By Region/State</span>
+                </label>
+              </div>
+            </div>
+
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Assign to Telecallers</label>
+              <div class="space-y-1.5 p-2 bg-slate-50 border border-slate-200 rounded-lg max-h-36 overflow-y-auto">
+                <label class="flex items-center justify-between text-slate-700 cursor-pointer">
+                  <span class="flex items-center gap-2"><input type="checkbox" checked class="rounded text-sync-orange"> Priya Sharma</span>
+                  <span class="text-slate-400 font-mono text-[10px]">Queue: 18</span>
+                </label>
+                <label class="flex items-center justify-between text-slate-700 cursor-pointer">
+                  <span class="flex items-center gap-2"><input type="checkbox" checked class="rounded text-sync-orange"> Rahul Verma</span>
+                  <span class="text-slate-400 font-mono text-[10px]">Queue: 9</span>
+                </label>
+                <label class="flex items-center justify-between text-slate-700 cursor-pointer">
+                  <span class="flex items-center gap-2"><input type="checkbox" checked class="rounded text-sync-orange"> Ananya Roy</span>
+                  <span class="text-slate-400 font-mono text-[10px]">Queue: 22</span>
+                </label>
+                <label class="flex items-center justify-between text-slate-700 cursor-pointer">
+                  <span class="flex items-center gap-2"><input type="checkbox" checked class="rounded text-sync-orange"> Vikram Sethi</span>
+                  <span class="text-slate-400 font-mono text-[10px]">Queue: 26</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button onclick="confirmDispatch()" class="mt-4 w-full py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition flex items-center justify-center gap-2 shadow-sm">
+          <i data-lucide="send" class="w-3.5 h-3.5"></i>
+          <span>Assign & Notify Callers</span>
+        </button>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-xl flex items-center gap-3 transform translate-y-20 opacity-0 transition-all duration-300 z-50">
+    <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toast-message">Lead Saved and Queue Updated!</span>
+  </div>
+
+  <!-- JAVASCRIPT STATE AND INTERACTIONS -->
+  <script>
+    // Initialize icons
+    lucide.createIcons();
+
+    // MOCK TELECALLER QUEUE DATA
+    const MOCK_LEADS = [
+      {
+        id: 1,
+        name: "Prof. Ramesh Narayanan",
+        title: "Dean of Industry Consultancy & Sponsored Research",
+        institution: "IIT Madras, Chennai",
+        email: "dean.icsr@iitm.ac.in",
+        phone: "+91 98401 23456",
+        location: "Tamil Nadu (South Zone)",
+        equipment: "High-Resolution Transmission Electron Microscope (HR-TEM)",
+        priority: "high",
+        status: "callback",
+        statusLabel: "Callback Due (11:30 AM)",
+        statusBadgeClass: "bg-amber-100 text-amber-800",
+        attempt: 2,
+        notes: "Was in academic council meeting. Asked to call on Monday morning after 11 AM."
+      },
+      {
+        id: 2,
+        name: "Dr. Sunita Kulkarni",
+        title: "Principal Investigator & Chair, CeNSE",
+        institution: "organisation Bangalore",
+        email: "sunita.k@example.org",
+        phone: "+91 94482 88712",
+        location: "Karnataka (South Zone)",
+        equipment: "Cleanroom Nano-Lithography & E-Beam Facility",
+        priority: "high",
+        status: "fresh",
+        statusLabel: "Fresh Lead",
+        statusBadgeClass: "bg-blue-100 text-blue-800",
+        attempt: 0,
+        notes: "Initial outreach for CeNSE facility integration on national portal."
+      },
+      {
+        id: 3,
+        name: "Dr. Arvind Mehta",
+        title: "Head of Central Instrumentation Facility (CIF)",
+        institution: "NIT Trichy",
+        email: "cif.head@nitt.edu",
+        phone: "+91 97890 11223",
+        location: "Tamil Nadu (South Zone)",
+        equipment: "Nuclear Magnetic Resonance (NMR 500 MHz)",
+        priority: "medium",
+        status: "callback",
+        statusLabel: "Callback Due (3:00 PM)",
+        statusBadgeClass: "bg-amber-100 text-amber-800",
+        attempt: 1,
+        notes: "Requested official brochure sent via email first."
+      },
+      {
+        id: 4,
+        name: "Prof. Neha Sen",
+        title: "Coordinator, Advanced Materials Lab",
+        institution: "IIT Delhi",
+        email: "nehasen@physics.iitd.ac.in",
+        phone: "+91 98110 55443",
+        location: "New Delhi (North Zone)",
+        equipment: "Field Emission Scanning Electron Microscope (FE-SEM)",
+        priority: "medium",
+        status: "fresh",
+        statusLabel: "Fresh Lead",
+        statusBadgeClass: "bg-blue-100 text-blue-800",
+        attempt: 0,
+        notes: "Targeting Q4 National Materials Equipment sharing drive."
+      },
+      {
+        id: 5,
+        name: "Dr. K. S. Pillai",
+        title: "Director of R&D",
+        institution: "Cochin University of Science and Technology (CUSAT)",
+        email: "kspillai@cusat.ac.in",
+        phone: "+91 94471 99001",
+        location: "Kerala (South Zone)",
+        equipment: "Inductively Coupled Plasma Mass Spectrometer (ICP-MS)",
+        priority: "low",
+        status: "fresh",
+        statusLabel: "Fresh Lead",
+        statusBadgeClass: "bg-blue-100 text-blue-800",
+        attempt: 0,
+        notes: "New institution lead imported by HR yesterday."
+      }
+    ];
+
+    let currentLeadIndex = 0;
+    let activeFilter = 'all';
+    let isCallActive = false;
+    let callTimerInterval = null;
+    let callSeconds = 0;
+    let completedCallsCount = 42;
+    let selectedDisposition = null;
+
+    // RENDER QUEUE
+    function renderQueue() {
+      const container = document.getElementById('lead-list-container');
+      container.innerHTML = '';
+
+      const filtered = MOCK_LEADS.filter(lead => {
+        if (activeFilter === 'all') return true;
+        if (activeFilter === 'callback') return lead.status === 'callback';
+        if (activeFilter === 'fresh') return lead.status === 'fresh';
+        if (activeFilter === 'done') return lead.status === 'done';
+        return true;
+      });
+
+      document.getElementById('queue-total-count').innerText = filtered.length;
+
+      filtered.forEach((lead, idx) => {
+        const isCurrent = (MOCK_LEADS[currentLeadIndex]?.id === lead.id);
+        const card = document.createElement('div');
+        card.className = `p-3.5 cursor-pointer transition border-l-4 ${
+          isCurrent 
+            ? 'bg-orange-50/70 border-sync-orange shadow-xs' 
+            : 'border-transparent hover:bg-slate-50'
+        }`;
+        card.onclick = () => selectLeadById(lead.id);
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-1 mb-1">
+            <span class="font-bold text-xs text-slate-900 leading-tight">${lead.name}</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${lead.statusBadgeClass} shrink-0">
+              ${lead.statusLabel}
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-500 font-medium truncate">${lead.institution}</p>
+          <div class="flex items-center justify-between text-[10px] text-slate-400 mt-2 font-mono">
+            <span>${lead.phone}</span>
+            <span class="text-slate-500 font-sans font-medium">Att: ${lead.attempt}/3</span>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+      lucide.createIcons();
+    }
+
+    // SELECT LEAD BY ID
+    function selectLeadById(id) {
+      const idx = MOCK_LEADS.findIndex(l => l.id === id);
+      if (idx !== -1) {
+        currentLeadIndex = idx;
+        loadActiveLead();
+        renderQueue();
+      }
+    }
+
+    // LOAD CURRENT LEAD TO CENTER & RIGHT WORKSPACE
+    function loadActiveLead() {
+      const lead = MOCK_LEADS[currentLeadIndex];
+      if (!lead) return;
+
+      // Update Center Dossier
+      document.getElementById('active-lead-name').innerText = lead.name;
+      document.getElementById('active-avatar-initials').innerText = lead.name.split(' ').map(n => n[0]).join('').slice(0, 2);
+      document.getElementById('active-lead-title').innerText = lead.title;
+      document.getElementById('active-lead-institution').innerText = lead.institution;
+      document.getElementById('active-lead-email').innerText = lead.email;
+      document.getElementById('active-lead-location').innerText = lead.location;
+      document.getElementById('active-lead-phone').innerText = lead.phone;
+      document.getElementById('active-lead-equipment').innerText = lead.equipment;
+      document.getElementById('active-lead-status').innerText = lead.statusLabel;
+
+      // Update Script placeholders
+      document.getElementById('script-lead-name').innerText = lead.name.split(' ')[0] + ' ' + (lead.name.split(' ')[1] || '');
+      document.getElementById('script-institution-name').innerText = lead.institution;
+      document.getElementById('script-equipment-name').innerText = lead.equipment;
+
+      // Reset disposition selections
+      resetDispositionUI();
+    }
+
+    // TOGGLE CALL SIMULATION (START / END)
+    function toggleCallSimulation() {
+      if (!isCallActive) {
+        startCallSimulation();
+      } else {
+        endCallSimulation();
+      }
+    }
+
+    function startCallSimulation() {
+      isCallActive = true;
+      document.getElementById('btn-call-action').classList.remove('bg-emerald-600', 'hover:bg-emerald-700');
+      document.getElementById('btn-call-action').classList.add('bg-slate-700');
+      document.getElementById('btn-call-label').innerText = 'Dialing...';
+      document.getElementById('call-active-banner').classList.remove('hidden');
+
+      callSeconds = 0;
+      updateCallTimer();
+
+      setTimeout(() => {
+        if (isCallActive) {
+          document.getElementById('btn-call-label').innerText = 'In Call';
+          showToast('Call Connected with ' + MOCK_LEADS[currentLeadIndex].name);
+        }
+      }, 1200);
+
+      clearInterval(callTimerInterval);
+      callTimerInterval = setInterval(() => {
+        callSeconds++;
+        updateCallTimer();
+      }, 1000);
+    }
+
+    function endCallSimulation() {
+      isCallActive = false;
+      clearInterval(callTimerInterval);
+      document.getElementById('btn-call-action').classList.remove('bg-slate-700');
+      document.getElementById('btn-call-action').classList.add('bg-emerald-600', 'hover:bg-emerald-700');
+      document.getElementById('btn-call-label').innerText = 'Start Call';
+      document.getElementById('call-active-banner').classList.add('hidden');
+      showToast('Call ended. Total duration: ' + formatTime(callSeconds));
+    }
+
+    function updateCallTimer() {
+      document.getElementById('call-timer').innerText = formatTime(callSeconds);
+    }
+
+    function formatTime(totalSec) {
+      const min = String(Math.floor(totalSec / 60)).padStart(2, '0');
+      const sec = String(totalSec % 60).padStart(2, '0');
+      return `${min}:${sec}`;
+    }
+
+    let isMuted = false;
+    function toggleMute() {
+      isMuted = !isMuted;
+      const btn = document.getElementById('btn-mute');
+      btn.innerHTML = isMuted 
+        ? '<i data-lucide="mic-off" class="w-3.5 h-3.5 text-red-400"></i>' 
+        : '<i data-lucide="mic" class="w-3.5 h-3.5"></i>';
+      lucide.createIcons();
+      showToast(isMuted ? 'Microphone muted' : 'Microphone unmuted');
+    }
+
+    // DISPOSITION SELECTION
+    function selectDisposition(type) {
+      selectedDisposition = type;
+
+      // UI updates
+      document.querySelectorAll('.disp-btn').forEach(btn => {
+        btn.classList.remove('ring-2', 'ring-sync-orange', 'scale-105');
+      });
+
+      const selectedBtn = document.getElementById('disp-' + type);
+      if (selectedBtn) {
+        selectedBtn.classList.add('ring-2', 'ring-sync-orange', 'scale-105');
+      }
+
+      // Subpanels
+      document.getElementById('subpanel-callback').classList.toggle('hidden', type !== 'callback');
+      document.getElementById('subpanel-meeting').classList.toggle('hidden', type !== 'meeting');
+
+      // Default notes suggestion
+      const notesEl = document.getElementById('call-notes-input');
+      if (type === 'interested') notesEl.value = "Lead is interested in portal onboarding. Follow up with MoU document.";
+      if (type === 'callback') notesEl.value = "Requested callback. Best time: tomorrow morning.";
+      if (type === 'meeting') notesEl.value = "Scheduled 15-minute MS Teams walkthrough for facility coordinator.";
+      if (type === 'no_answer') notesEl.value = "Call rang without answer. Next auto-retry scheduled in 2 hours.";
+      if (type === 'busy') notesEl.value = "Number busy / switched off.";
+      if (type === 'dnc') notesEl.value = "Does not want to participate. Requested removal from call campaign.";
+    }
+
+    function resetDispositionUI() {
+      selectedDisposition = null;
+      document.querySelectorAll('.disp-btn').forEach(btn => {
+        btn.classList.remove('ring-2', 'ring-sync-orange', 'scale-105');
+      });
+      document.getElementById('subpanel-callback').classList.add('hidden');
+      document.getElementById('subpanel-meeting').classList.add('hidden');
+      document.getElementById('call-notes-input').value = '';
+    }
+
+    function setCallbackPreset(preset) {
+      showToast('Callback time set to: ' + preset);
+    }
+
+    function generateTeamsInvite() {
+      showToast('✅ MS Teams Demo invite dispatched to ' + MOCK_LEADS[currentLeadIndex].email);
+    }
+
+    function toggleTag(el) {
+      el.classList.toggle('bg-orange-100');
+      el.classList.toggle('text-sync-darkorange');
+      el.classList.toggle('border-orange-300');
+    }
+
+    // SAVE & NEXT LEAD
+    function saveAndNextLead() {
+      if (isCallActive) {
+        endCallSimulation();
+      }
+
+      // Update lead state
+      const lead = MOCK_LEADS[currentLeadIndex];
+      if (lead) {
+        lead.attempt++;
+        lead.status = 'done';
+        lead.statusLabel = 'Completed';
+        lead.statusBadgeClass = 'bg-emerald-100 text-emerald-800';
+      }
+
+      // Increment stats
+      completedCallsCount++;
+      document.getElementById('metric-done-calls').innerText = completedCallsCount;
+      const pct = Math.min(100, Math.round((completedCallsCount / 60) * 100));
+      document.getElementById('metric-progress-bar').style.width = pct + '%';
+
+      showToast(`Saved outcome for ${lead.name}. Loading next lead...`);
+
+      // Advance
+      currentLeadIndex = (currentLeadIndex + 1) % MOCK_LEADS.length;
+      loadActiveLead();
+      renderQueue();
+    }
+
+    function skipLead() {
+      currentLeadIndex = (currentLeadIndex + 1) % MOCK_LEADS.length;
+      loadActiveLead();
+      renderQueue();
+      showToast('Skipped to next lead');
+    }
+
+    // FILTER QUEUE
+    function filterQueue(type) {
+      activeFilter = type;
+      document.querySelectorAll('.q-filter-btn').forEach(b => {
+        b.classList.remove('bg-slate-900', 'text-white');
+        b.classList.add('bg-slate-100', 'text-slate-700');
+      });
+      event.target.classList.remove('bg-slate-100', 'text-slate-700');
+      event.target.classList.add('bg-slate-900', 'text-white');
+      renderQueue();
+    }
+
+    function searchQueue(q) {
+      // Basic filter search
+      const cards = document.querySelectorAll('#lead-list-container > div');
+      const term = q.toLowerCase();
+      cards.forEach(card => {
+        const text = card.innerText.toLowerCase();
+        card.style.display = text.includes(term) ? 'block' : 'none';
+      });
+    }
+
+    function refreshQueue() {
+      showToast('Calling queue refreshed from server');
+      renderQueue();
+    }
+
+    // VIEW SWITCHER (Telecaller vs HR)
+    function switchView(view) {
+      if (view === 'telecaller') {
+        document.getElementById('view-telecaller').classList.remove('hidden');
+        document.getElementById('view-hr').classList.add('hidden');
+        document.getElementById('tab-telecaller').classList.add('bg-white', 'text-slate-900', 'shadow-xs');
+        document.getElementById('tab-telecaller').classList.remove('text-slate-500');
+        document.getElementById('tab-hr').classList.remove('bg-white', 'text-slate-900', 'shadow-xs');
+        document.getElementById('tab-hr').classList.add('text-slate-500');
+      } else {
+        document.getElementById('view-telecaller').classList.add('hidden');
+        document.getElementById('view-hr').classList.remove('hidden');
+        document.getElementById('tab-hr').classList.add('bg-white', 'text-slate-900', 'shadow-xs');
+        document.getElementById('tab-hr').classList.remove('text-slate-500');
+        document.getElementById('tab-telecaller').classList.remove('bg-white', 'text-slate-900', 'shadow-xs');
+        document.getElementById('tab-telecaller').classList.add('text-slate-500');
+      }
+      lucide.createIcons();
+    }
+
+    // HR DISPATCH ACTIONS
+    function autoDispatchLeads() {
+      showToast('⚡ Auto-distributed 250 fresh leads across 4 active telecallers!');
+    }
+
+    function confirmDispatch() {
+      showToast('✅ Batch of leads assigned! Telecallers will receive real-time queue update.');
+    }
+
+    function triggerUploadModal() {
+      showToast('📂 CSV Importer: Mapping columns (Name, Institution, Phone, Facility Interest)...');
+    }
+
+    // TOAST SYSTEM
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').innerText = msg;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+        toast.classList.remove('translate-y-0', 'opacity-100');
+      }, 2500);
+    }
+
+    // KEYBOARD SHORTCUTS (Ctrl+Enter to save & advance)
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey && e.key === 'Enter') {
+        saveAndNextLead();
+      }
+    });
+
+    // INIT
+    renderQueue();
+    loadActiveLead();
+  </script>
+</body>
+</html>

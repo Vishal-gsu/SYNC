@@ -1,0 +1,36 @@
+<!--
+Paste this into the campaign HTML template.
+The sender replaces {lead_name}, {first_name}, {organization}, {designation},
+{project_title}, {intent_form_url}, and {survey_url}.
+Attach sync-campaign-banner.png in the same send. Do not rely on a hosted image URL.
+Suggested subject:
+[{organization}] Sync Sync: bring {project_title} follow-up into one workspace
+-->
+<div style="font-family: Arial, Helvetica, sans-serif; line-height: 1.6; color: #1e293b; max-width: 640px; margin: 0 auto; background: #ffffff;">
+  <p style="margin: 0 0 16px 0;">Dear {lead_name},</p>
+
+  <p>Sync Sync is the workspace we use to run {project_title} from the first introduction through facility interest, replies, and the screening survey. I am writing to {organization} because your role as {designation} is exactly the kind of lab and facility voice this round needs.</p>
+
+  <p>Today that work is split across inboxes, spreadsheets, and reminder threads. Sync keeps one record per institution: who was contacted, what they asked, whether they want to participate, and which follow-up is due next. Your reply to this note is read back into that record, so a short answer is enough to move {organization} forward.</p>
+
+  <p><strong>What we are asking from {first_name}</strong></p>
+  <ul>
+    <li>Tell us if {organization} wants to be included in this cycle.</li>
+    <li>If you need the dates, the ask, or who else from your lab should be copied, reply with the question.</li>
+    <li>When you are ready, open the short form. That is the handoff into the screening survey, where we ask about facilities and interest. The form is tied to your record, so you do not need to retype your name.</li>
+  </ul>
+
+  <p>The banner attached to this mail is the Sync mark for this send. You can ignore the file itself. The button below is the step that counts.</p>
+
+  <p style="text-align: center; margin: 28px 0;">
+    <a href="{intent_form_url}" style="background: #4f46e5; color: #ffffff; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 16px; display: inline-block;">Share {organization}'s interest</a>
+  </p>
+
+  <p style="font-size: 13px; color: #475569;">If the button does not open, copy this link into a browser:<br>{intent_form_url}</p>
+
+  <p>After this note, the next message in the sequence is the screening survey for {project_title}. Replying here does not submit that survey. It only tells us whether to send it, answer a question first, or stop.</p>
+
+  <p>Thank you for reading this far.<br>Sync Sync<br>{project_title}</p>
+
+  <p style="font-size: 12px; color: #64748b; border-top: 1px solid #e2e8f0; padding-top: 12px;">This message was sent for {lead_name} at {organization}. If you want no further notes, reply with the words "not interested".</p>
+</div>

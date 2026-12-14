@@ -1,0 +1,11 @@
+Send one of these as a reply from the inbox that actually received the campaign.
+The classifier checks the reply text only.
+
+INTERESTED
+Yes, we confirm we will participate and showcase our facility. Looking forward to it.
+
+NEEDS INFO
+What are the dates and the fee? Please send the agenda and more details.
+
+DECLINED
+We are not interested and cannot attend. Please remove me.
